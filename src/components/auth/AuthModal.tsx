@@ -63,27 +63,27 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-md p-0 sm:p-4 animate-fade-in">
-      <div className="bg-slate-900 border border-slate-800 rounded-t-3xl sm:rounded-2xl w-full max-w-md shadow-2xl overflow-hidden text-slate-100 animate-in slide-in-from-bottom sm:slide-in-from-bottom-0 duration-200">
+      <div className="bg-[#12141a] border border-white/[0.09] rounded-t-3xl sm:rounded-2xl w-full max-w-md shadow-2xl overflow-hidden text-zinc-100 animate-in slide-in-from-bottom sm:slide-in-from-bottom-0 duration-200">
         
         {/* Mobile Drag Indicator Handle */}
-        <div className="w-12 h-1.5 bg-slate-700/80 rounded-full mx-auto my-2 sm:hidden" />
+        <div className="w-12 h-1.5 bg-zinc-700/70 rounded-full mx-auto my-2 sm:hidden" />
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/60">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07] bg-[#0c0e12]/60">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-emerald-400/10 text-emerald-300/90 border border-emerald-400/20">
               {isRegister ? <UserPlus className="w-5 h-5" /> : <LogIn className="w-5 h-5" />}
             </div>
             <div>
-              <h3 className="font-semibold text-base text-white">
+              <h3 className="font-semibold text-base text-zinc-100">
                 {isRegister ? 'Create Firebase Account' : 'Sign In to Firebase'}
               </h3>
-              <p className="text-xs text-slate-400">Manage your finances with Cloud Firestore sync</p>
+              <p className="text-xs text-zinc-400">Manage your finances with Cloud Firestore sync</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -91,32 +91,32 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose }) => {
 
         <div className="p-6">
           {error && (
-            <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
+            <div className="mb-4 p-3 rounded-xl bg-rose-400/10 border border-rose-400/20 text-rose-300 text-xs flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-300 flex-shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
+              <label className="block text-xs font-medium text-zinc-300 mb-1">Email Address</label>
               <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
+                <Mail className="w-4 h-4 absolute left-3 top-3 text-zinc-500" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-emerald-500 text-white placeholder-slate-600"
+                  className="w-full pl-9 pr-3 py-2 bg-[#0c0e12] border border-white/[0.08] rounded-xl text-sm focus:outline-none focus:border-emerald-400/50 text-zinc-100 placeholder-zinc-600"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Password</label>
+              <label className="block text-xs font-medium text-zinc-300 mb-1">Password</label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
+                <Lock className="w-4 h-4 absolute left-3 top-3 text-zinc-500" />
                 <input
                   type="password"
                   required
@@ -124,7 +124,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose }) => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-emerald-500 text-white placeholder-slate-600"
+                  className="w-full pl-9 pr-3 py-2 bg-[#0c0e12] border border-white/[0.08] rounded-xl text-sm focus:outline-none focus:border-emerald-400/50 text-zinc-100 placeholder-zinc-600"
                 />
               </div>
             </div>
@@ -132,7 +132,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose }) => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 font-semibold text-slate-950 text-xs transition-colors shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2"
+              className="w-full py-2.5 rounded-xl bg-emerald-400/90 hover:bg-emerald-300 font-semibold text-zinc-950 text-xs transition-colors shadow-sm flex items-center justify-center gap-2"
             >
               {submitting ? 'Authenticating...' : isRegister ? 'Register Account' : 'Sign In'}
             </button>
@@ -140,11 +140,11 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose }) => {
 
           {/* Social / Google Auth */}
           {configState.isConfigured && (
-            <div className="mt-4 pt-4 border-t border-slate-800">
+            <div className="mt-4 pt-4 border-t border-white/[0.07]">
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
-                className="w-full py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors flex items-center justify-center gap-2"
+                className="w-full py-2 rounded-xl bg-[#0c0e12] border border-white/[0.08] text-xs font-medium text-zinc-200 hover:bg-white/[0.05] transition-colors flex items-center justify-center gap-2"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
                   <path
@@ -170,17 +170,17 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose }) => {
           )}
 
           {/* Toggle between Register/Login and Guest */}
-          <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+          <div className="mt-4 pt-3 border-t border-white/[0.07] flex items-center justify-between text-xs">
             <button
               onClick={() => setIsRegister(!isRegister)}
-              className="text-emerald-400 hover:underline font-medium"
+              className="text-emerald-300/90 hover:underline font-medium"
             >
               {isRegister ? 'Already have an account? Sign In' : "Don't have an account? Register"}
             </button>
 
             <button
               onClick={handleGuestDemo}
-              className="text-amber-400 hover:underline flex items-center gap-1 font-medium"
+              className="text-amber-300/90 hover:underline flex items-center gap-1 font-medium"
             >
               <Sparkles className="w-3 h-3" /> Guest Demo Mode
             </button>

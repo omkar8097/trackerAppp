@@ -19,7 +19,7 @@ export function App() {
     <AuthProvider>
       <ExpenseProvider>
         <SecurityProvider>
-          <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-emerald-500 selection:text-slate-950">
+          <div className="min-h-screen bg-[#0a0b0e] bg-[radial-gradient(ellipse_80%_40%_at_50%_-10%,rgba(91,185,152,0.05),transparent)] text-zinc-100 flex flex-col font-sans selection:bg-emerald-300/25 selection:text-emerald-200">
             <PWAInstallPrompt />
             <PasscodeLockModal />
 
@@ -60,10 +60,10 @@ export function App() {
             <MobileBottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
 
             {/* Footer */}
-            <footer className="border-t border-slate-900 bg-slate-950 py-6 mb-16 md:mb-0 text-center text-xs text-slate-500">
+            <footer className="border-t border-white/[0.06] bg-[#0a0b0e] py-6 mb-16 md:mb-0 text-center text-xs text-zinc-500">
               <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
                 <p>ExpenseFlow • Firebase Auth & Realtime Cloud Firestore Tracker</p>
-                <p className="text-slate-600">Built with React, Vite, TypeScript & Tailwind CSS</p>
+                <p className="text-zinc-600">Built with React, Vite, TypeScript & Tailwind CSS</p>
               </div>
             </footer>
           </div>

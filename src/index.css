@@ -2,7 +2,7 @@
 
 @layer base {
   html, body {
-    @apply bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-slate-950 overflow-x-hidden;
+    @apply bg-[#0a0b0e] text-zinc-100 font-sans antialiased selection:bg-emerald-300/25 selection:text-emerald-200 overflow-x-hidden;
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
   }
@@ -23,12 +23,12 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #090d16;
+  background: #0a0b0e;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #22252e;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #323744;
 }

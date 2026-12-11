@@ -37,15 +37,15 @@ export const BudgetProgress: React.FC = () => {
   };
 
   return (
-    <div className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl">
+    <div className="p-6 rounded-2xl bg-[#12141a]/90 border border-white/[0.07] shadow-sm">
       <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-indigo-400/10 text-indigo-300/90 border border-indigo-400/20">
             <Target className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-semibold text-base text-white">Monthly Category Budgets</h3>
-            <p className="text-xs text-slate-400">Track spending targets & limits</p>
+            <h3 className="font-semibold text-base text-zinc-100">Monthly Category Budgets</h3>
+            <p className="text-xs text-zinc-400">Track spending targets & limits</p>
           </div>
         </div>
       </div>
@@ -66,16 +66,16 @@ export const BudgetProgress: React.FC = () => {
               key={cat.id}
               className={`p-4 rounded-xl border transition-all ${
                 isOver
-                  ? 'bg-rose-500/5 border-rose-500/30'
+                  ? 'bg-rose-400/[0.04] border-rose-400/25'
                   : isWarning
-                  ? 'bg-amber-500/5 border-amber-500/30'
-                  : 'bg-slate-950/60 border-slate-800/80 hover:border-slate-700'
+                  ? 'bg-amber-400/[0.04] border-amber-400/25'
+                  : 'bg-[#0c0e12]/90 border-white/[0.06] hover:border-white/[0.12]'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full" style={{ backgroundColor: cat.color }} />
-                  <span className="font-semibold text-sm text-slate-200 truncate max-w-[130px]">{cat.name}</span>
+                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cat.color }} />
+                  <span className="font-medium text-sm text-zinc-200 truncate max-w-[130px]">{cat.name}</span>
                 </div>
 
                 {isEditing ? (
@@ -85,11 +85,11 @@ export const BudgetProgress: React.FC = () => {
                       value={tempLimit}
                       onChange={(e) => setTempLimit(e.target.value)}
                       placeholder="Limit"
-                      className="w-20 px-2 py-0.5 bg-slate-900 border border-slate-700 rounded text-xs text-white focus:outline-none focus:border-indigo-500"
+                      className="w-20 px-2 py-0.5 bg-[#12141a] border border-white/[0.12] rounded text-xs text-zinc-100 focus:outline-none focus:border-indigo-400/60"
                     />
                     <button
                       onClick={() => handleSaveBudget(cat.id)}
-                      className="p-1 text-emerald-400 hover:bg-emerald-500/20 rounded"
+                      className="p-1 text-emerald-300 hover:bg-emerald-400/15 rounded"
                     >
                       <Check className="w-3.5 h-3.5" />
                     </button>
@@ -97,7 +97,7 @@ export const BudgetProgress: React.FC = () => {
                 ) : (
                   <button
                     onClick={() => handleStartEdit(cat.id, limit)}
-                    className="text-slate-500 hover:text-slate-300 p-1 transition-colors"
+                    className="text-zinc-500 hover:text-zinc-300 p-1 transition-colors"
                     title="Set Monthly Budget Limit"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -107,23 +107,23 @@ export const BudgetProgress: React.FC = () => {
 
               {/* Progress and Numbers */}
               <div className="flex items-baseline justify-between text-xs mb-1.5">
-                <span className="text-slate-400">
-                  Spent: <span className="text-slate-200 font-semibold">{formatCurrency(spent)}</span>
+                <span className="text-zinc-400">
+                  Spent: <span className="text-zinc-200 font-medium">{formatCurrency(spent)}</span>
                 </span>
-                <span className="text-slate-400">
-                  Limit: <span className="text-slate-300 font-semibold">{limit > 0 ? formatCurrency(limit) : 'Not set'}</span>
+                <span className="text-zinc-400">
+                  Limit: <span className="text-zinc-300 font-medium">{limit > 0 ? formatCurrency(limit) : 'Not set'}</span>
                 </span>
               </div>
 
               {/* Progress bar */}
-              <div className="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800/80">
+              <div className="w-full bg-[#161922] rounded-full h-1.5 overflow-hidden border border-white/[0.05]">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
                     isOver
-                      ? 'bg-rose-500'
+                      ? 'bg-rose-400/85'
                       : isWarning
-                      ? 'bg-amber-500'
-                      : 'bg-emerald-500'
+                      ? 'bg-amber-300/85'
+                      : 'bg-emerald-400/80'
                   }`}
                   style={{ width: `${Math.min(100, percentage)}%` }}
                 />
@@ -133,16 +133,16 @@ export const BudgetProgress: React.FC = () => {
               <div className="mt-2 flex items-center justify-between text-[11px]">
                 {limit > 0 ? (
                   <>
-                    <span className={isOver ? 'text-rose-400 font-medium flex items-center gap-1' : isWarning ? 'text-amber-400 font-medium flex items-center gap-1' : 'text-slate-500'}>
+                    <span className={isOver ? 'text-rose-300/90 font-medium flex items-center gap-1' : isWarning ? 'text-amber-300/90 font-medium flex items-center gap-1' : 'text-zinc-500'}>
                       {(isOver || isWarning) && <AlertTriangle className="w-3 h-3" />}
                       {percentage.toFixed(0)}% used
                     </span>
-                    <span className="text-slate-500">
+                    <span className="text-zinc-500">
                       {isOver ? `Over by ${formatCurrency(spent - limit)}` : `${formatCurrency(limit - spent)} remaining`}
                     </span>
                   </>
                 ) : (
-                  <span className="text-slate-500 italic">Click pencil icon to set budget limit</span>
+                  <span className="text-zinc-500 italic">Click pencil icon to set budget limit</span>
                 )}
               </div>
             </div>

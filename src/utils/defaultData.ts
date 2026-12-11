@@ -2,22 +2,22 @@ import type { Category, Transaction, Budget } from '../types';
 
 export const DEFAULT_CATEGORIES: Category[] = [
   // Income Categories
-  { id: 'inc_salary', name: 'Salary & Wages', type: 'income', icon: 'Briefcase', color: '#10B981' },
-  { id: 'inc_freelance', name: 'Freelance & Projects', type: 'income', icon: 'Laptop', color: '#3B82F6' },
-  { id: 'inc_investments', name: 'Investments & Dividends', type: 'income', icon: 'TrendingUp', color: '#8B5CF6' },
-  { id: 'inc_side_hustle', name: 'Side Business', type: 'income', icon: 'Store', color: '#EC4899' },
-  { id: 'inc_other', name: 'Other Income', type: 'income', icon: 'IndianRupee', color: '#6B7280' },
+  { id: 'inc_salary', name: 'Salary & Wages', type: 'income', icon: 'Briefcase', color: '#5BB998' },
+  { id: 'inc_freelance', name: 'Freelance & Projects', type: 'income', icon: 'Laptop', color: '#6FA8DC' },
+  { id: 'inc_investments', name: 'Investments & Dividends', type: 'income', icon: 'TrendingUp', color: '#9F9FED' },
+  { id: 'inc_side_hustle', name: 'Side Business', type: 'income', icon: 'Store', color: '#D88CA3' },
+  { id: 'inc_other', name: 'Other Income', type: 'income', icon: 'IndianRupee', color: '#94A3B8' },
 
   // Expense Categories
-  { id: 'exp_housing', name: 'Housing & Rent', type: 'expense', icon: 'Home', color: '#EF4444' },
-  { id: 'exp_food', name: 'Food & Groceries', type: 'expense', icon: 'Utensils', color: '#F59E0B' },
-  { id: 'exp_transport', name: 'Transportation & Gas', type: 'expense', icon: 'Car', color: '#3B82F6' },
-  { id: 'exp_utilities', name: 'Utilities & Bills', type: 'expense', icon: 'Zap', color: '#6366F1' },
-  { id: 'exp_entertainment', name: 'Entertainment & Leisure', type: 'expense', icon: 'Film', color: '#EC4899' },
-  { id: 'exp_healthcare', name: 'Healthcare & Medical', type: 'expense', icon: 'HeartPulse', color: '#10B981' },
-  { id: 'exp_shopping', name: 'Shopping & Apparel', type: 'expense', icon: 'ShoppingBag', color: '#8B5CF6' },
-  { id: 'exp_education', name: 'Education & Courses', type: 'expense', icon: 'GraduationCap', color: '#14B8A6' },
-  { id: 'exp_subscriptions', name: 'Subscriptions & Software', type: 'expense', icon: 'CreditCard', color: '#64748B' },
+  { id: 'exp_housing', name: 'Housing & Rent', type: 'expense', icon: 'Home', color: '#E07A7A' },
+  { id: 'exp_food', name: 'Food & Groceries', type: 'expense', icon: 'Utensils', color: '#D9B468' },
+  { id: 'exp_transport', name: 'Transportation & Gas', type: 'expense', icon: 'Car', color: '#6FA8DC' },
+  { id: 'exp_utilities', name: 'Utilities & Bills', type: 'expense', icon: 'Zap', color: '#818CF8' },
+  { id: 'exp_entertainment', name: 'Entertainment & Leisure', type: 'expense', icon: 'Film', color: '#D88CA3' },
+  { id: 'exp_healthcare', name: 'Healthcare & Medical', type: 'expense', icon: 'HeartPulse', color: '#5BB998' },
+  { id: 'exp_shopping', name: 'Shopping & Apparel', type: 'expense', icon: 'ShoppingBag', color: '#9F9FED' },
+  { id: 'exp_education', name: 'Education & Courses', type: 'expense', icon: 'GraduationCap', color: '#64B6AC' },
+  { id: 'exp_subscriptions', name: 'Subscriptions & Software', type: 'expense', icon: 'CreditCard', color: '#94A3B8' },
 ];
 
 export const DEFAULT_BUDGETS: Budget[] = [
