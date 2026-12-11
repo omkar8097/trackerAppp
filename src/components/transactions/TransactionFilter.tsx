@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Search, Filter, Download, Plus, ArrowUpDown, Calendar, Hash, ChevronDown } from 'lucide-react';
 import { useExpense } from '../../context/ExpenseContext';
 import { exportToCSV } from '../../utils/formatters';
+import { DatePicker } from '../common/DatePicker';
 
 interface Props {
   onAddClick: () => void;
@@ -31,12 +32,12 @@ export const TransactionFilter: React.FC<Props> = ({ onAddClick }) => {
     setFilterOptions((prev) => ({ ...prev, sortBy: e.target.value as any }));
   };
 
-  const handleStartDate = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFilterOptions((prev) => ({ ...prev, startDate: e.target.value }));
+  const handleStartDate = (value: string) => {
+    setFilterOptions((prev) => ({ ...prev, startDate: value }));
   };
 
-  const handleEndDate = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFilterOptions((prev) => ({ ...prev, endDate: e.target.value }));
+  const handleEndDate = (value: string) => {
+    setFilterOptions((prev) => ({ ...prev, endDate: value }));
   };
 
   const handleExportFiltered = () => {
@@ -52,7 +53,7 @@ export const TransactionFilter: React.FC<Props> = ({ onAddClick }) => {
   return (
     <div className="p-4 rounded-2xl bg-[#12141a]/90 border border-white/[0.07] shadow-sm space-y-4">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        
+
         {/* Search Input */}
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3.5 top-3 text-zinc-500" />
@@ -71,11 +72,10 @@ export const TransactionFilter: React.FC<Props> = ({ onAddClick }) => {
             <button
               key={t}
               onClick={() => handleTypeChange(t)}
-              className={`px-3 py-1.5 rounded-lg capitalize font-medium transition-all ${
-                filterOptions.type === t
+              className={`px-3 py-1.5 rounded-lg capitalize font-medium transition-all ${filterOptions.type === t
                   ? 'bg-white/[0.09] text-zinc-100 border border-white/[0.08] shadow-sm'
                   : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
-              }`}
+                }`}
             >
               {t}
             </button>
@@ -132,7 +132,7 @@ export const TransactionFilter: React.FC<Props> = ({ onAddClick }) => {
 
       {/* Secondary Filters: Category, Tag, Date Range, Sort */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 pt-3 border-t border-white/[0.06]">
-        
+
         {/* Category Dropdown */}
         <div>
           <label className="block text-[11px] font-medium text-zinc-400 mb-1 flex items-center gap-1">
@@ -173,27 +173,35 @@ export const TransactionFilter: React.FC<Props> = ({ onAddClick }) => {
 
         {/* Start Date */}
         <div>
-          <label className="block text-[11px] font-medium text-zinc-400 mb-1 flex items-center gap-1">
+          <label htmlFor="filter-start-date" className="block text-[11px] font-medium text-zinc-400 mb-1 flex items-center gap-1">
             <Calendar className="w-3 h-3 text-zinc-500" /> From Date
           </label>
-          <input
-            type="date"
+          <DatePicker
+            id="filter-start-date"
+            ariaLabel="From Date"
+            size="sm"
+            clearable
             value={filterOptions.startDate}
+            max={filterOptions.endDate || undefined}
             onChange={handleStartDate}
-            className="w-full px-3 py-1.5 bg-[#0c0e12] border border-white/[0.07] rounded-xl text-xs focus:outline-none focus:border-emerald-400/50 text-zinc-200"
+            placeholder="Start date"
           />
         </div>
 
         {/* End Date */}
         <div>
-          <label className="block text-[11px] font-medium text-zinc-400 mb-1 flex items-center gap-1">
+          <label htmlFor="filter-end-date" className="block text-[11px] font-medium text-zinc-400 mb-1 flex items-center gap-1">
             <Calendar className="w-3 h-3 text-zinc-500" /> To Date
           </label>
-          <input
-            type="date"
+          <DatePicker
+            id="filter-end-date"
+            ariaLabel="To Date"
+            size="sm"
+            clearable
             value={filterOptions.endDate}
+            min={filterOptions.startDate || undefined}
             onChange={handleEndDate}
-            className="w-full px-3 py-1.5 bg-[#0c0e12] border border-white/[0.07] rounded-xl text-xs focus:outline-none focus:border-emerald-400/50 text-zinc-200"
+            placeholder="End date"
           />
         </div>
 

@@ -1,7 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { X, IndianRupee, Calendar, Tag as TagIcon, CreditCard, AlignLeft, Plus, Hash, AlertCircle } from 'lucide-react';
+import { X, IndianRupee, Tag as TagIcon, CreditCard, AlignLeft, Plus, Hash, AlertCircle } from 'lucide-react';
 import { useExpense } from '../../context/ExpenseContext';
 import type { Transaction, TransactionType } from '../../types';
+import { DatePicker } from '../common/DatePicker';
+
+const getTodayLocalISO = (): string => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
 
 interface Props {
   isOpen: boolean;
@@ -19,7 +28,7 @@ export const TransactionFormModal: React.FC<Props> = ({ isOpen, onClose, initial
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
   const [showTagSuggestions, setShowTagSuggestions] = useState(false);
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(getTodayLocalISO);
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'bank_transfer' | 'digital_wallet'>('card');
   
@@ -49,7 +58,7 @@ export const TransactionFormModal: React.FC<Props> = ({ isOpen, onClose, initial
       const defaultCat = categories.find((c) => c.type === 'expense')?.name || (filteredCategories[0]?.name || '');
       setCategory(defaultCat);
       setTags([]);
-      setDate(new Date().toISOString().split('T')[0]);
+      setDate(getTodayLocalISO());
       setNotes('');
       setPaymentMethod('card');
     }
@@ -140,6 +149,10 @@ export const TransactionFormModal: React.FC<Props> = ({ isOpen, onClose, initial
     }
     if (isNaN(numAmount) || numAmount <= 0) {
       setFormError('Please enter a valid amount greater than ₹0.');
+      return;
+    }
+    if (!date) {
+      setFormError('Please select a valid date.');
       return;
     }
     if (!finalCategory) {
@@ -276,19 +289,17 @@ export const TransactionFormModal: React.FC<Props> = ({ isOpen, onClose, initial
 
             {/* Date */}
             <div>
-              <label className="block text-xs font-medium text-zinc-300 mb-1">
+              <label htmlFor="transaction-date" className="block text-xs font-medium text-zinc-300 mb-1">
                 Date <span className="text-rose-300">*</span>
               </label>
-              <div className="relative">
-                <Calendar className="w-4 h-4 absolute left-3 top-3 text-zinc-500" />
-                <input
-                  type="date"
-                  required
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-[#0c0e12] border border-white/[0.08] rounded-xl text-sm focus:outline-none focus:border-emerald-400/50 text-zinc-100"
-                />
-              </div>
+              <DatePicker
+                id="transaction-date"
+                ariaLabel="Transaction date"
+                required
+                value={date}
+                onChange={setDate}
+                placeholder="Select date"
+              />
             </div>
           </div>
 
