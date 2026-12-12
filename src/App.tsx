@@ -7,6 +7,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { PWAInstallPrompt } from './components/PWAInstallPrompt';
 import { PasscodeLockModal } from './components/auth/PasscodeLockModal';
 import { SummaryCards } from './components/dashboard/SummaryCards';
+import { FinancialCoachCard } from './components/dashboard/FinancialCoachCard';
 import { ExpenseCharts } from './components/dashboard/ExpenseCharts';
 import { BudgetProgress } from './components/dashboard/BudgetProgress';
 import { TransactionList } from './components/transactions/TransactionList';
@@ -36,6 +37,11 @@ export function App() {
                   {/* Top Stat Summary Cards */}
                   <section id="summary-section">
                     <SummaryCards />
+                  </section>
+
+                  {/* On-Device AI Financial Coach */}
+                  <section id="coach-section">
+                    <FinancialCoachCard compact />
                   </section>
 
                   {/* Financial Visual Charts */}

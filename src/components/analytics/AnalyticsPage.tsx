@@ -24,6 +24,7 @@ import {
 } from 'recharts';
 import { useExpense } from '../../context/expenseHooks';
 import { formatCurrency, parseLocalDate } from '../../utils/formatters';
+import { FinancialCoachCard } from '../dashboard/FinancialCoachCard';
 
 type TimeRange = 'this_month' | '3_months' | '6_months' | 'ytd' | 'all';
 
@@ -407,6 +408,9 @@ export const AnalyticsPage: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {/* Full AI Financial Coach Report */}
+      <FinancialCoachCard />
     </div>
   );
 };

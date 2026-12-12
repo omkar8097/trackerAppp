@@ -1,5 +1,5 @@
-import type { Category, Transaction, Budget } from '../types';
-import { getLocalDateISO } from './formatters';
+import type { Category, Transaction, Budget } from '../types/index.ts';
+import { getLocalDateISO } from './formatters.ts';
 
 export const DEFAULT_CATEGORIES: Category[] = [
   // Income Categories
