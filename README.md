@@ -1,32 +1,26 @@
-# React + TypeScript + Vite
+# ExpenseFlow
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A responsive Progressive Web Application (PWA) for personal expense tracking, category budgets, multi-tag analytics, and real-time Firebase sync.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Firebase Auth & Cloud Firestore Sync**: Email/Password & Google OAuth with per-user Firestore rules, plus automatic Offline/Demo Mode via `localStorage`.
+- **Dashboard & Analytics**: Income, expense, net balance, and savings rate cards, category donut charts, monthly trend bar charts, and tag/payment-method analytics.
+- **Custom Categories & Multi-Tags**: Inline custom categories (with deletion), `#tag` chips with autocomplete suggestions, and search/filter by type, category, tag, and date range.
+- **Monthly Budgets**: Per-category monthly limits with warning (`>=80%`) and overspend indicators.
+- **CSV Export**: UTF-8 BOM CSV export (filtered or full history) with formula-injection protection.
+- **PWA & Notifications**: Offline app-shell caching (`public/sw.js`), mobile bottom navigation, install prompt, and 9:00 PM IST daily reminder scheduler (while app is open).
+- **App Lock**: 4-digit PIN passcode lock, auto-lock timeout, and optional WebAuthn biometric unlock.
 
-## React Compiler
+## Commands
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm run dev     # Start Vite development server
+npm run lint    # Run oxlint
+npm test        # Run unit tests (Node built-in test runner)
+npm run build   # Typecheck (tsc -b) and build production bundle
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Environment Setup
+
+Copy `.env.example` to `.env` and fill in your Firebase web app config (`VITE_FIREBASE_*`). Never commit `.env` files to Git.

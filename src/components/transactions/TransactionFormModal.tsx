@@ -1,16 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { X, IndianRupee, Tag as TagIcon, CreditCard, AlignLeft, Plus, Hash, AlertCircle } from 'lucide-react';
-import { useExpense } from '../../context/ExpenseContext';
+import React, { useState } from 'react';
+import { X, IndianRupee, Tag as TagIcon, CreditCard, AlignLeft, Plus, Hash, AlertCircle, Trash2 } from 'lucide-react';
+import { useExpense } from '../../context/expenseHooks';
+import { getLocalDateISO } from '../../utils/formatters';
 import type { Transaction, TransactionType } from '../../types';
 import { DatePicker } from '../common/DatePicker';
-
-const getTodayLocalISO = (): string => {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
 
 interface Props {
   isOpen: boolean;
@@ -19,18 +12,40 @@ interface Props {
 }
 
 export const TransactionFormModal: React.FC<Props> = ({ isOpen, onClose, initialData }) => {
-  const { categories, availableTags, addTransaction, updateTransaction, addCategory } = useExpense();
+  if (!isOpen) return null;
+  return (
+    <TransactionFormModalContent
+      key={initialData?.id || 'new'}
+      onClose={onClose}
+      initialData={initialData}
+    />
+  );
+};
 
-  const [type, setType] = useState<TransactionType>('expense');
-  const [title, setTitle] = useState('');
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState('');
-  const [tags, setTags] = useState<string[]>([]);
+const TransactionFormModalContent: React.FC<{
+  onClose: () => void;
+  initialData?: Transaction | null;
+}> = ({ onClose, initialData }) => {
+  const { categories, availableTags, addTransaction, updateTransaction, addCategory, deleteCategory } = useExpense();
+
+  const initialType: TransactionType = initialData ? initialData.type : 'expense';
+  const defaultCat =
+    initialData?.category ||
+    categories.find((c) => c.type === initialType)?.name ||
+    '';
+
+  const [type, setType] = useState<TransactionType>(initialType);
+  const [title, setTitle] = useState(initialData?.title || '');
+  const [amount, setAmount] = useState(initialData ? String(initialData.amount) : '');
+  const [category, setCategory] = useState(defaultCat);
+  const [tags, setTags] = useState<string[]>(initialData?.tags || []);
   const [tagInput, setTagInput] = useState('');
   const [showTagSuggestions, setShowTagSuggestions] = useState(false);
-  const [date, setDate] = useState(getTodayLocalISO);
-  const [notes, setNotes] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'bank_transfer' | 'digital_wallet'>('card');
+  const [date, setDate] = useState(initialData?.date || getLocalDateISO);
+  const [notes, setNotes] = useState(initialData?.notes || '');
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'bank_transfer' | 'digital_wallet'>(
+    initialData?.paymentMethod || 'card'
+  );
   
   // Custom Category State
   const [isAddingCategory, setIsAddingCategory] = useState(false);
@@ -39,34 +54,7 @@ export const TransactionFormModal: React.FC<Props> = ({ isOpen, onClose, initial
   const [formError, setFormError] = useState<string | null>(null);
 
   const filteredCategories = categories.filter((c) => c.type === type);
-
-  useEffect(() => {
-    setFormError(null);
-    if (initialData) {
-      setType(initialData.type);
-      setTitle(initialData.title);
-      setAmount(String(initialData.amount));
-      setCategory(initialData.category);
-      setTags(initialData.tags || []);
-      setDate(initialData.date);
-      setNotes(initialData.notes || '');
-      setPaymentMethod(initialData.paymentMethod || 'card');
-    } else {
-      setType('expense');
-      setTitle('');
-      setAmount('');
-      const defaultCat = categories.find((c) => c.type === 'expense')?.name || (filteredCategories[0]?.name || '');
-      setCategory(defaultCat);
-      setTags([]);
-      setDate(getTodayLocalISO());
-      setNotes('');
-      setPaymentMethod('card');
-    }
-    setIsAddingCategory(false);
-    setCustomCategoryName('');
-    setTagInput('');
-    setShowTagSuggestions(false);
-  }, [initialData, isOpen, categories]);
+  const selectedCategoryObj = filteredCategories.find((c) => c.name === category);
 
   const handleTypeChange = (newType: TransactionType) => {
     setType(newType);
@@ -89,6 +77,13 @@ export const TransactionFormModal: React.FC<Props> = ({ isOpen, onClose, initial
     } catch (err) {
       console.error('Failed to create custom category:', err);
     }
+  };
+
+  const handleDeleteCustomCategory = async () => {
+    if (!selectedCategoryObj?.isCustom) return;
+    await deleteCategory(selectedCategoryObj.id);
+    const remaining = filteredCategories.filter((c) => c.id !== selectedCategoryObj.id);
+    setCategory(remaining[0]?.name || '');
   };
 
   const handleAddTag = (tagToAdd?: string) => {
@@ -116,8 +111,6 @@ export const TransactionFormModal: React.FC<Props> = ({ isOpen, onClose, initial
   const matchingTagSuggestions = availableTags.filter(
     (t) => t.toLowerCase().includes(tagInput.trim().toLowerCase()) && !tags.includes(t)
   );
-
-  if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -341,19 +334,31 @@ export const TransactionFormModal: React.FC<Props> = ({ isOpen, onClose, initial
                 </button>
               </div>
             ) : (
-              <div className="relative">
-                <TagIcon className="w-4 h-4 absolute left-3 top-3 text-zinc-500" />
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-[#0c0e12] border border-white/[0.08] rounded-xl text-sm focus:outline-none focus:border-emerald-400/50 text-zinc-100"
-                >
-                  {filteredCategories.map((c) => (
-                    <option key={c.id} value={c.name}>
-                      {c.name} {c.isCustom ? '(Custom)' : ''}
-                    </option>
-                  ))}
-                </select>
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <TagIcon className="w-4 h-4 absolute left-3 top-3 text-zinc-500" />
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 bg-[#0c0e12] border border-white/[0.08] rounded-xl text-sm focus:outline-none focus:border-emerald-400/50 text-zinc-100"
+                  >
+                    {filteredCategories.map((c) => (
+                      <option key={c.id} value={c.name}>
+                        {c.name} {c.isCustom ? '(Custom)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {selectedCategoryObj?.isCustom && (
+                  <button
+                    type="button"
+                    onClick={handleDeleteCustomCategory}
+                    className="p-2.5 rounded-xl bg-[#0c0e12] border border-white/[0.08] text-zinc-400 hover:text-rose-300 hover:border-rose-400/30 transition-colors flex-shrink-0"
+                    title={`Delete custom category "${selectedCategoryObj.name}"`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
               </div>
             )}
           </div>

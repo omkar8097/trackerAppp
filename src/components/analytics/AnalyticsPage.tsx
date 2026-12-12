@@ -22,8 +22,8 @@ import {
   CartesianGrid,
   Legend
 } from 'recharts';
-import { useExpense } from '../../context/ExpenseContext';
-import { formatCurrency } from '../../utils/formatters';
+import { useExpense } from '../../context/expenseHooks';
+import { formatCurrency, parseLocalDate } from '../../utils/formatters';
 
 type TimeRange = 'this_month' | '3_months' | '6_months' | 'ytd' | 'all';
 
@@ -43,7 +43,7 @@ export const AnalyticsPage: React.FC = () => {
     const currentMonth = now.getMonth();
 
     return transactions.filter((tx) => {
-      const txDate = new Date(tx.date);
+      const txDate = parseLocalDate(tx.date);
       if (isNaN(txDate.getTime())) return true;
 
       if (timeRange === 'this_month') {
@@ -76,26 +76,29 @@ export const AnalyticsPage: React.FC = () => {
     return { income, expense, net, savingsRate };
   }, [filteredData]);
 
-  // Monthly trend chart data
+  // Monthly trend chart data (chronologically sorted by YYYY-MM)
   const monthlyTrendData = useMemo(() => {
     const monthlyMap: Record<string, { month: string; income: number; expense: number }> = {};
 
     filteredData.forEach((tx) => {
-      const d = new Date(tx.date);
+      const d = parseLocalDate(tx.date);
       if (isNaN(d.getTime())) return;
-      const monthKey = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+      const sortKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const monthLabel = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
 
-      if (!monthlyMap[monthKey]) {
-        monthlyMap[monthKey] = { month: monthKey, income: 0, expense: 0 };
+      if (!monthlyMap[sortKey]) {
+        monthlyMap[sortKey] = { month: monthLabel, income: 0, expense: 0 };
       }
       if (tx.type === 'income') {
-        monthlyMap[monthKey].income += tx.amount;
+        monthlyMap[sortKey].income += tx.amount;
       } else {
-        monthlyMap[monthKey].expense += tx.amount;
+        monthlyMap[sortKey].expense += tx.amount;
       }
     });
 
-    return Object.values(monthlyMap);
+    return Object.keys(monthlyMap)
+      .sort()
+      .map((key) => monthlyMap[key]);
   }, [filteredData]);
 
   // Category breakdown for Pie Chart

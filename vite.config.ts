@@ -9,4 +9,26 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'firebase',
+              test: /node_modules[\\/]firebase|@firebase/,
+            },
+            {
+              name: 'charts',
+              test: /node_modules[\\/](recharts|d3-|victory-vendor)/,
+            },
+            {
+              name: 'vendor',
+              test: /node_modules/,
+            },
+          ],
+        },
+      },
+    },
+  },
 })

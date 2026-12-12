@@ -1,4 +1,19 @@
-import type { Transaction } from '../types';
+import type { Transaction } from '../types/index.ts';
+
+export const getLocalDateISO = (date: Date = new Date()): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+export const parseLocalDate = (dateString: string): Date => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateString.trim());
+  if (match) {
+    return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  }
+  return new Date(dateString);
+};
 
 export const formatCurrency = (amount: number, currency: string = 'INR'): string => {
   return new Intl.NumberFormat('en-IN', {
@@ -11,7 +26,8 @@ export const formatCurrency = (amount: number, currency: string = 'INR'): string
 
 export const formatDate = (dateString: string): string => {
   if (!dateString) return '';
-  const date = new Date(dateString);
+  const date = parseLocalDate(dateString);
+  if (isNaN(date.getTime())) return dateString;
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',
@@ -29,6 +45,11 @@ export const getCurrentMonthISO = (): { start: string; end: string } => {
     start: `${year}-${month}-01`,
     end: `${year}-${month}-${String(lastDay).padStart(2, '0')}`,
   };
+};
+
+export const sanitizeCSVCell = (value: string): string => {
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
 };
 
 export const exportToCSV = (transactions: Transaction[], filename: string = 'expenseflow_transactions_export.csv') => {
@@ -54,16 +75,16 @@ export const exportToCSV = (transactions: Transaction[], filename: string = 'exp
     const createdAtIso = t.createdAt ? new Date(t.createdAt).toISOString() : '';
 
     return [
-      `"${t.id}"`,
-      `"${t.date}"`,
-      `"${t.title.replace(/"/g, '""')}"`,
-      `"${t.type.toUpperCase()}"`,
-      `"${t.category.replace(/"/g, '""')}"`,
-      `"${formattedTags.replace(/"/g, '""')}"`,
+      sanitizeCSVCell(t.id),
+      sanitizeCSVCell(t.date),
+      sanitizeCSVCell(t.title),
+      sanitizeCSVCell(t.type.toUpperCase()),
+      sanitizeCSVCell(t.category),
+      sanitizeCSVCell(formattedTags),
       t.amount,
-      `"${paymentMethodLabel}"`,
-      `"${(t.notes || '').replace(/"/g, '""')}"`,
-      `"${createdAtIso}"`,
+      sanitizeCSVCell(paymentMethodLabel),
+      sanitizeCSVCell(t.notes || ''),
+      sanitizeCSVCell(createdAtIso),
     ];
   });
 

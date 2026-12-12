@@ -1,4 +1,5 @@
 import type { Category, Transaction, Budget } from '../types';
+import { getLocalDateISO } from './formatters';
 
 export const DEFAULT_CATEGORIES: Category[] = [
   // Income Categories
@@ -31,7 +32,7 @@ export const DEFAULT_BUDGETS: Budget[] = [
 const getPastDate = (daysAgo: number): string => {
   const d = new Date();
   d.setDate(d.getDate() - daysAgo);
-  return d.toISOString().split('T')[0];
+  return getLocalDateISO(d);
 };
 
 export const DEMO_TRANSACTIONS: Transaction[] = [

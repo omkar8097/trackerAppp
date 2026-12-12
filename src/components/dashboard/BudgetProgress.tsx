@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Target, Edit2, Check, AlertTriangle } from 'lucide-react';
-import { useExpense } from '../../context/ExpenseContext';
+import { Target, Edit2, Check, AlertTriangle, Trash2 } from 'lucide-react';
+import { useExpense } from '../../context/expenseHooks';
 import { formatCurrency, getCurrentMonthISO } from '../../utils/formatters';
 
 export const BudgetProgress: React.FC = () => {
-  const { categories, budgets, transactions, updateBudget } = useExpense();
+  const { categories, budgets, transactions, updateBudget, deleteBudget } = useExpense();
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
   const [tempLimit, setTempLimit] = useState<string>('');
 
@@ -95,13 +95,24 @@ export const BudgetProgress: React.FC = () => {
                     </button>
                   </div>
                 ) : (
-                  <button
-                    onClick={() => handleStartEdit(cat.id, limit)}
-                    className="text-zinc-500 hover:text-zinc-300 p-1 transition-colors"
-                    title="Set Monthly Budget Limit"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-0.5">
+                    <button
+                      onClick={() => handleStartEdit(cat.id, limit)}
+                      className="text-zinc-500 hover:text-zinc-300 p-1 transition-colors"
+                      title="Set Monthly Budget Limit"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
+                    {limit > 0 && (
+                      <button
+                        onClick={() => deleteBudget(cat.id)}
+                        className="text-zinc-500 hover:text-rose-300 p-1 transition-colors"
+                        title="Remove Monthly Budget Limit"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
 

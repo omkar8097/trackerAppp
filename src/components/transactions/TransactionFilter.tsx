@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Search, Filter, Download, Plus, ArrowUpDown, Calendar, Hash, ChevronDown } from 'lucide-react';
-import { useExpense } from '../../context/ExpenseContext';
-import { exportToCSV } from '../../utils/formatters';
+import { Search, Filter, Download, Plus, ArrowUpDown, Calendar, Hash, ChevronDown, RotateCcw } from 'lucide-react';
+import { useExpense } from '../../context/expenseHooks';
+import { exportToCSV, getLocalDateISO } from '../../utils/formatters';
+import { DEFAULT_FILTER_OPTIONS } from '../../utils/expenseHelpers';
 import { DatePicker } from '../common/DatePicker';
 
 interface Props {
@@ -9,8 +10,17 @@ interface Props {
 }
 
 export const TransactionFilter: React.FC<Props> = ({ onAddClick }) => {
-  const { transactions, categories, availableTags, filterOptions, setFilterOptions, filteredTransactions } = useExpense();
+  const { transactions, categories, availableTags, filterOptions, setFilterOptions, resetFilters, filteredTransactions } = useExpense();
   const [showExportMenu, setShowExportMenu] = useState(false);
+
+  const hasActiveFilters =
+    filterOptions.searchTerm !== DEFAULT_FILTER_OPTIONS.searchTerm ||
+    filterOptions.type !== DEFAULT_FILTER_OPTIONS.type ||
+    filterOptions.category !== DEFAULT_FILTER_OPTIONS.category ||
+    filterOptions.tag !== DEFAULT_FILTER_OPTIONS.tag ||
+    filterOptions.startDate !== DEFAULT_FILTER_OPTIONS.startDate ||
+    filterOptions.endDate !== DEFAULT_FILTER_OPTIONS.endDate ||
+    filterOptions.sortBy !== DEFAULT_FILTER_OPTIONS.sortBy;
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFilterOptions((prev) => ({ ...prev, searchTerm: e.target.value }));
@@ -41,12 +51,12 @@ export const TransactionFilter: React.FC<Props> = ({ onAddClick }) => {
   };
 
   const handleExportFiltered = () => {
-    exportToCSV(filteredTransactions, `expenseflow_filtered_${new Date().toISOString().split('T')[0]}.csv`);
+    exportToCSV(filteredTransactions, `expenseflow_filtered_${getLocalDateISO()}.csv`);
     setShowExportMenu(false);
   };
 
   const handleExportAll = () => {
-    exportToCSV(transactions, `expenseflow_all_transactions_${new Date().toISOString().split('T')[0]}.csv`);
+    exportToCSV(transactions, `expenseflow_all_transactions_${getLocalDateISO()}.csv`);
     setShowExportMenu(false);
   };
 
@@ -82,8 +92,18 @@ export const TransactionFilter: React.FC<Props> = ({ onAddClick }) => {
           ))}
         </div>
 
-        {/* Buttons: Export & Add */}
-        <div className="flex items-center gap-2 relative">
+        {/* Buttons: Clear, Export & Add */}
+        <div className="flex items-center gap-2 relative flex-wrap">
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="px-3 py-2 rounded-xl bg-[#0c0e12] border border-white/[0.07] text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] transition-colors flex items-center gap-1.5"
+              title="Reset all search & filters"
+            >
+              <RotateCcw className="w-3.5 h-3.5" /> Clear Filters
+            </button>
+          )}
           <div className="relative">
             <button
               onClick={() => setShowExportMenu(!showExportMenu)}

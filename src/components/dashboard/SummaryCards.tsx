@@ -1,6 +1,6 @@
 import React from 'react';
 import { Wallet, TrendingUp, TrendingDown, PiggyBank, ArrowUpRight, ArrowDownRight } from 'lucide-react';
-import { useExpense } from '../../context/ExpenseContext';
+import { useExpense } from '../../context/expenseHooks';
 import { formatCurrency } from '../../utils/formatters';
 
 export const SummaryCards: React.FC = () => {

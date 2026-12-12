@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -10,30 +10,16 @@ import type { User } from 'firebase/auth';
 import { firebaseAuth, firebaseGoogleProvider } from '../firebase/firebase';
 import { getStoredFirebaseConfig } from '../firebase/config';
 import type { FirebaseConfigState } from '../types';
-
-interface AuthContextType {
-  currentUser: User | null;
-  loading: boolean;
-  isDemoMode: boolean;
-  configState: FirebaseConfigState;
-  loginWithEmail: (e: string, p: string) => Promise<void>;
-  registerWithEmail: (e: string, p: string) => Promise<void>;
-  loginWithGoogle: () => Promise<void>;
-  logoutUser: () => Promise<void>;
-  enableDemoMode: () => void;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext } from './authHooks';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
   const [configState] = useState<FirebaseConfigState>(getStoredFirebaseConfig());
+  const [loading, setLoading] = useState(() => Boolean(configState.isConfigured && firebaseAuth));
   const [isDemoMode, setIsDemoMode] = useState<boolean>(!configState.isConfigured);
 
   useEffect(() => {
     if (!configState.isConfigured || !firebaseAuth) {
-      setLoading(false);
       return;
     }
 
@@ -97,12 +83,4 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       {children}
     </AuthContext.Provider>
   );
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
 };

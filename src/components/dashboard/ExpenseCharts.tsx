@@ -13,8 +13,8 @@ import {
   Legend,
 } from 'recharts';
 import { PieChart as PieIcon, BarChart3, Info } from 'lucide-react';
-import { useExpense } from '../../context/ExpenseContext';
-import { formatCurrency } from '../../utils/formatters';
+import { useExpense } from '../../context/expenseHooks';
+import { formatCurrency, parseLocalDate } from '../../utils/formatters';
 
 const CHART_COLORS = [
   '#5BB998', '#6FA8DC', '#E07A7A', '#D9B468', '#9F9FED',
@@ -43,7 +43,8 @@ export const ExpenseCharts: React.FC = () => {
     const map: Record<string, { month: string; income: number; expense: number }> = {};
 
     transactions.forEach((t) => {
-      const date = new Date(t.date);
+      const date = parseLocalDate(t.date);
+      if (isNaN(date.getTime())) return;
       const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
       const monthLabel = date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
 

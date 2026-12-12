@@ -70,10 +70,10 @@ export async function toggleNotifications(): Promise<{ isEnabled: boolean; state
     if (permission === 'granted') {
       setNotificationEnabledByUser(true);
       await sendLocalNotification('🔔 Notifications Active!', {
-        body: 'ExpenseFlow will notify you daily at 9:00 PM IST with your financial summary.',
+        body: 'ExpenseFlow will notify you daily at 9:00 PM IST while the app is open.',
         tag: 'notifications-test'
       });
-      return { isEnabled: true, state: 'granted', message: 'Notifications & Daily 9 PM Reminders turned ON!' };
+      return { isEnabled: true, state: 'granted', message: 'Notifications & Daily 9 PM Reminders turned ON (active while app is open)!' };
     } else if (permission === 'denied') {
       setNotificationEnabledByUser(false);
       return { isEnabled: false, state: 'denied', message: 'Notifications blocked in browser settings.' };

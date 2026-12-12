@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   collection,
   query,
@@ -11,52 +11,34 @@ import {
   setDoc,
 } from 'firebase/firestore';
 import { firebaseDb } from '../firebase/firebase';
-import { useAuth } from './AuthContext';
+import { useAuth } from './authHooks';
+import { ExpenseContext } from './expenseHooks';
 import type { Transaction, Category, Budget, FinancialSummary, FilterOptions, TransactionType } from '../types';
 import { DEFAULT_CATEGORIES, DEFAULT_BUDGETS, DEMO_TRANSACTIONS } from '../utils/defaultData';
-import { getCurrentMonthISO } from '../utils/formatters';
+import { getLocalDateISO } from '../utils/formatters';
+import {
+  DEFAULT_FILTER_OPTIONS,
+  computeFinancialSummary,
+  filterAndSortTransactions,
+  sanitizeFirestorePayload,
+} from '../utils/expenseHelpers';
 import { sendLocalNotification, scheduleDaily9PMReminder } from '../utils/notifications';
-
-interface ExpenseContextType {
-  transactions: Transaction[];
-  categories: Category[];
-  budgets: Budget[];
-  availableTags: string[];
-  loading: boolean;
-  filterOptions: FilterOptions;
-  filteredTransactions: Transaction[];
-  summary: FinancialSummary;
-  setFilterOptions: React.Dispatch<React.SetStateAction<FilterOptions>>;
-  addTransaction: (t: Omit<Transaction, 'id' | 'createdAt'>) => Promise<void>;
-  updateTransaction: (id: string, t: Partial<Transaction>) => Promise<void>;
-  deleteTransaction: (id: string) => Promise<void>;
-  addCategory: (name: string, type: TransactionType, color?: string, icon?: string) => Promise<Category>;
-  updateBudget: (categoryId: string, monthlyLimit: number) => Promise<void>;
-  resetToDemoData: () => void;
-}
 
 const LOCAL_STORAGE_TX_KEY = 'expense_tracker_demo_transactions';
 const LOCAL_STORAGE_BUDGET_KEY = 'expense_tracker_demo_budgets';
 const LOCAL_STORAGE_CAT_KEY = 'expense_tracker_custom_categories';
-
-const ExpenseContext = createContext<ExpenseContextType | undefined>(undefined);
 
 export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { currentUser, isDemoMode } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [customCategories, setCustomCategories] = useState<Category[]>([]);
   const [budgets, setBudgets] = useState<Budget[]>(DEFAULT_BUDGETS);
-  const [_loading, setLoading] = useState<boolean>(true);
+  const [loadedSource, setLoadedSource] = useState<string | null>(null);
 
-  const [filterOptions, setFilterOptions] = useState<FilterOptions>({
-    searchTerm: '',
-    type: 'all',
-    category: 'all',
-    tag: 'all',
-    startDate: '',
-    endDate: '',
-    sortBy: 'date_desc',
-  });
+  const [filterOptions, setFilterOptions] = useState<FilterOptions>(DEFAULT_FILTER_OPTIONS);
+
+  const sourceKey = currentUser && !isDemoMode && firebaseDb ? currentUser.uid : 'demo';
+  const loading = loadedSource !== sourceKey;
 
   // Combine default categories with custom categories
   const categories = useMemo(() => {
@@ -71,9 +53,8 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   // Load Firestore data or Demo Local Storage
   useEffect(() => {
-    setLoading(true);
-
     if (currentUser && !isDemoMode && firebaseDb) {
+      const activeKey = currentUser.uid;
       // Realtime Firestore Transactions Subscription
       const q = query(
         collection(firebaseDb, 'transactions'),
@@ -99,10 +80,10 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
           });
         });
         setTransactions(list);
-        setLoading(false);
+        setLoadedSource(activeKey);
       }, (err) => {
         console.error('Firestore subscription error:', err);
-        setLoading(false);
+        setLoadedSource(activeKey);
       });
 
       // Custom Categories Firestore Subscription
@@ -120,7 +101,7 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
             name: data.name,
             type: data.type,
             icon: data.icon || 'Tag',
-            color: data.color || '#10B981',
+            color: data.color || '#5BB998',
             isCustom: true,
           });
         });
@@ -151,41 +132,50 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
         unsubBudget();
       };
     } else {
-      // Offline / Local Storage Mode
-      try {
-        const savedTx = localStorage.getItem(LOCAL_STORAGE_TX_KEY);
-        const savedB = localStorage.getItem(LOCAL_STORAGE_BUDGET_KEY);
-        const savedCat = localStorage.getItem(LOCAL_STORAGE_CAT_KEY);
+      // Offline / Local Storage Mode (deferred microtask avoids synchronous setState in effect)
+      let cancelled = false;
+      Promise.resolve().then(() => {
+        if (cancelled) return;
+        try {
+          const savedTx = localStorage.getItem(LOCAL_STORAGE_TX_KEY);
+          const savedB = localStorage.getItem(LOCAL_STORAGE_BUDGET_KEY);
+          const savedCat = localStorage.getItem(LOCAL_STORAGE_CAT_KEY);
 
-        if (savedTx) {
-          setTransactions(JSON.parse(savedTx));
-        } else {
+          if (savedTx) {
+            setTransactions(JSON.parse(savedTx));
+          } else {
+            setTransactions(DEMO_TRANSACTIONS);
+            localStorage.setItem(LOCAL_STORAGE_TX_KEY, JSON.stringify(DEMO_TRANSACTIONS));
+          }
+
+          if (savedB) {
+            setBudgets(JSON.parse(savedB));
+          } else {
+            setBudgets(DEFAULT_BUDGETS);
+            localStorage.setItem(LOCAL_STORAGE_BUDGET_KEY, JSON.stringify(DEFAULT_BUDGETS));
+          }
+
+          if (savedCat) {
+            setCustomCategories(JSON.parse(savedCat));
+          } else {
+            setCustomCategories([]);
+          }
+        } catch (e) {
+          console.error('Failed to load local storage data', e);
           setTransactions(DEMO_TRANSACTIONS);
-          localStorage.setItem(LOCAL_STORAGE_TX_KEY, JSON.stringify(DEMO_TRANSACTIONS));
         }
-
-        if (savedB) {
-          setBudgets(JSON.parse(savedB));
-        } else {
-          setBudgets(DEFAULT_BUDGETS);
-          localStorage.setItem(LOCAL_STORAGE_BUDGET_KEY, JSON.stringify(DEFAULT_BUDGETS));
-        }
-
-        if (savedCat) {
-          setCustomCategories(JSON.parse(savedCat));
-        }
-      } catch (e) {
-        console.error('Failed to load local storage data', e);
-        setTransactions(DEMO_TRANSACTIONS);
-      }
-      setLoading(false);
+        setLoadedSource('demo');
+      });
+      return () => {
+        cancelled = true;
+      };
     }
   }, [currentUser, isDemoMode]);
 
   // Schedule Daily 9:00 PM IST Notification Reminder & Financial Summary
   useEffect(() => {
     scheduleDaily9PMReminder(() => {
-      const todayISO = new Date().toISOString().split('T')[0];
+      const todayISO = getLocalDateISO();
       const todayTx = transactions.filter((t) => t.date === todayISO);
       const todayExpense = todayTx.filter((t) => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
       const todayIncome = todayTx.filter((t) => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
@@ -253,9 +243,7 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
 
       // Ensure zero undefined properties are sent to Cloud Firestore
-      const sanitizedDocData = Object.fromEntries(
-        Object.entries(docData).filter(([_, v]) => v !== undefined)
-      );
+      const sanitizedDocData = sanitizeFirestorePayload(docData);
 
       await addDoc(collection(firebaseDb, 'transactions'), sanitizedDocData);
     } else {
@@ -320,7 +308,7 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const addCategory = async (
     name: string,
     type: TransactionType,
-    color: string = '#10B981',
+    color: string = '#5BB998',
     icon: string = 'Tag'
   ): Promise<Category> => {
     const cleanName = name.trim();
@@ -334,6 +322,19 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
       color,
       icon,
       isCustom: true,
+    };
+
+    const persistLocalCategory = (catToSave: Category) => {
+      setCustomCategories((prev) => {
+        if (prev.some((c) => c.name.toLowerCase() === cleanName.toLowerCase())) return prev;
+        const next = [...prev, catToSave];
+        try {
+          localStorage.setItem(LOCAL_STORAGE_CAT_KEY, JSON.stringify(next));
+        } catch (e) {
+          console.error('Failed saving demo categories', e);
+        }
+        return next;
+      });
     };
 
     // Optimistically add to state immediately
@@ -354,13 +355,36 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
         newCat.id = docRef.id;
       } catch (err) {
         console.warn('[PWA] Firestore category permission error, falling back to local storage:', err);
-        saveDemoCategories([...customCategories, newCat]);
+        persistLocalCategory(newCat);
       }
     } else {
-      saveDemoCategories([...customCategories, newCat]);
+      persistLocalCategory(newCat);
     }
 
     return newCat;
+  };
+
+  const deleteCategory = async (categoryId: string) => {
+    const target = customCategories.find((c) => c.id === categoryId);
+    if (!target) return;
+
+    if (currentUser && !isDemoMode && firebaseDb) {
+      try {
+        await deleteDoc(doc(firebaseDb, 'categories', categoryId));
+      } catch (err) {
+        console.warn('[PWA] Firestore category delete fallback:', err);
+      }
+    }
+
+    setCustomCategories((prev) => {
+      const next = prev.filter((c) => c.id !== categoryId);
+      try {
+        localStorage.setItem(LOCAL_STORAGE_CAT_KEY, JSON.stringify(next));
+      } catch (e) {
+        console.error('Failed updating demo categories', e);
+      }
+      return next;
+    });
   };
 
   const updateBudget = async (categoryId: string, monthlyLimit: number) => {
@@ -387,10 +411,27 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
+  const deleteBudget = async (categoryId: string) => {
+    if (currentUser && !isDemoMode && firebaseDb) {
+      const budgetDocId = `${currentUser.uid}_${categoryId}`;
+      await deleteDoc(doc(firebaseDb, 'budgets', budgetDocId));
+    }
+    const updated = budgets.filter((b) => b.categoryId !== categoryId);
+    if (currentUser && !isDemoMode && firebaseDb) {
+      setBudgets(updated);
+    } else {
+      saveDemoBudgets(updated);
+    }
+  };
+
+  const resetFilters = () => {
+    setFilterOptions(DEFAULT_FILTER_OPTIONS);
+  };
+
   const resetToDemoData = () => {
     saveDemoTransactions(DEMO_TRANSACTIONS);
     saveDemoBudgets(DEFAULT_BUDGETS);
-    setCustomCategories([]);
+    saveDemoCategories([]);
     try {
       localStorage.removeItem(LOCAL_STORAGE_CAT_KEY);
     } catch (e) {
@@ -398,75 +439,15 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  const filteredTransactions = useMemo(() => {
-    return transactions.filter((t) => {
-      if (filterOptions.type !== 'all' && t.type !== filterOptions.type) {
-        return false;
-      }
-      if (filterOptions.category !== 'all' && t.category !== filterOptions.category) {
-        return false;
-      }
-      if (filterOptions.tag !== 'all') {
-        if (!t.tags || !t.tags.includes(filterOptions.tag.toLowerCase())) {
-          return false;
-        }
-      }
-      if (filterOptions.searchTerm) {
-        const queryStr = filterOptions.searchTerm.toLowerCase();
-        const titleMatch = t.title.toLowerCase().includes(queryStr);
-        const notesMatch = (t.notes || '').toLowerCase().includes(queryStr);
-        const categoryMatch = t.category.toLowerCase().includes(queryStr);
-        const tagMatch = (t.tags || []).some((tag) => tag.toLowerCase().includes(queryStr));
-        if (!titleMatch && !notesMatch && !categoryMatch && !tagMatch) {
-          return false;
-        }
-      }
-      if (filterOptions.startDate && t.date < filterOptions.startDate) {
-        return false;
-      }
-      if (filterOptions.endDate && t.date > filterOptions.endDate) {
-        return false;
-      }
-      return true;
-    }).sort((a, b) => {
-      if (filterOptions.sortBy === 'date_desc') return new Date(b.date).getTime() - new Date(a.date).getTime();
-      if (filterOptions.sortBy === 'date_asc') return new Date(a.date).getTime() - new Date(b.date).getTime();
-      if (filterOptions.sortBy === 'amount_desc') return b.amount - a.amount;
-      if (filterOptions.sortBy === 'amount_asc') return a.amount - b.amount;
-      return 0;
-    });
-  }, [transactions, filterOptions]);
+  const filteredTransactions = useMemo(
+    () => filterAndSortTransactions(transactions, filterOptions),
+    [transactions, filterOptions]
+  );
 
-  const summary: FinancialSummary = useMemo(() => {
-    const totalIncome = transactions
-      .filter((t) => t.type === 'income')
-      .reduce((sum, t) => sum + t.amount, 0);
-
-    const totalExpense = transactions
-      .filter((t) => t.type === 'expense')
-      .reduce((sum, t) => sum + t.amount, 0);
-
-    const netBalance = totalIncome - totalExpense;
-    const savingsRate = totalIncome > 0 ? Math.max(0, ((totalIncome - totalExpense) / totalIncome) * 100) : 0;
-
-    const currentMonth = getCurrentMonthISO();
-    const monthlyIncome = transactions
-      .filter((t) => t.type === 'income' && t.date >= currentMonth.start && t.date <= currentMonth.end)
-      .reduce((sum, t) => sum + t.amount, 0);
-
-    const monthlyExpense = transactions
-      .filter((t) => t.type === 'expense' && t.date >= currentMonth.start && t.date <= currentMonth.end)
-      .reduce((sum, t) => sum + t.amount, 0);
-
-    return {
-      netBalance,
-      totalIncome,
-      totalExpense,
-      savingsRate,
-      monthlyIncome,
-      monthlyExpense,
-    };
-  }, [transactions]);
+  const summary: FinancialSummary = useMemo(
+    () => computeFinancialSummary(transactions),
+    [transactions]
+  );
 
   return (
     <ExpenseContext.Provider
@@ -475,28 +456,23 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
         categories,
         budgets,
         availableTags,
-        loading: _loading,
+        loading,
         filterOptions,
         filteredTransactions,
         summary,
         setFilterOptions,
+        resetFilters,
         addTransaction,
         updateTransaction,
         deleteTransaction,
         addCategory,
+        deleteCategory,
         updateBudget,
+        deleteBudget,
         resetToDemoData,
       }}
     >
       {children}
     </ExpenseContext.Provider>
   );
-};
-
-export const useExpense = () => {
-  const context = useContext(ExpenseContext);
-  if (!context) {
-    throw new Error('useExpense must be used within an ExpenseProvider');
-  }
-  return context;
 };

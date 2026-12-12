@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Mail, Lock, LogIn, UserPlus, Sparkles, AlertCircle } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/authHooks';
 
 interface Props {
   isOpen: boolean;

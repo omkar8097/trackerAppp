@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { X, Shield, Lock, Fingerprint, Clock, Check, AlertCircle, ShieldOff } from 'lucide-react';
-import { useSecurity } from '../../context/SecurityContext';
+import { useSecurity } from '../../context/securityHooks';
 
 interface Props {
   isOpen: boolean;
@@ -8,6 +8,17 @@ interface Props {
 }
 
 export const SecuritySettingsModal: React.FC<Props> = ({ isOpen, onClose }) => {
+  const { securitySettings } = useSecurity();
+  if (!isOpen) return null;
+  return (
+    <SecuritySettingsContent
+      key={`${securitySettings.isLockEnabled}-${securitySettings.pin}-${securitySettings.autoLockMinutes}`}
+      onClose={onClose}
+    />
+  );
+};
+
+const SecuritySettingsContent: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { securitySettings, updateSecuritySettings, lockApp } = useSecurity();
 
   const [isLockEnabled, setIsLockEnabled] = useState(securitySettings.isLockEnabled);
@@ -17,18 +28,6 @@ export const SecuritySettingsModal: React.FC<Props> = ({ isOpen, onClose }) => {
   const [autoLockMinutes, setAutoLockMinutes] = useState(securitySettings.autoLockMinutes);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    setIsLockEnabled(securitySettings.isLockEnabled);
-    setNewPin('');
-    setConfirmPin('');
-    setIsBiometricEnabled(securitySettings.isBiometricEnabled);
-    setAutoLockMinutes(securitySettings.autoLockMinutes);
-    setErrorMsg(null);
-    setSuccessMsg(null);
-  }, [isOpen, securitySettings]);
-
-  if (!isOpen) return null;
 
   const handleSaveSettings = () => {
     setErrorMsg(null);

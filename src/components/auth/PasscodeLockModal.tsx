@@ -1,24 +1,54 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Lock, Fingerprint, Delete, ShieldAlert, RotateCcw } from 'lucide-react';
-import { useSecurity } from '../../context/SecurityContext';
+import { useSecurity } from '../../context/securityHooks';
 
 export const PasscodeLockModal: React.FC = () => {
-  const { isLocked, securitySettings, verifyPin, unlockWithBiometrics, resetSecurityLock } = useSecurity();
+  const { isLocked } = useSecurity();
+  if (!isLocked) return null;
+  return <PasscodeLockContent />;
+};
+
+const PasscodeLockContent: React.FC = () => {
+  const { securitySettings, verifyPin, unlockWithBiometrics, resetSecurityLock } = useSecurity();
   const [pinInput, setPinInput] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isShaking, setIsShaking] = useState(false);
   const [showConfirmReset, setShowConfirmReset] = useState(false);
 
-  useEffect(() => {
+  const triggerError = useCallback(() => {
+    setIsShaking(true);
+    setErrorMsg('Incorrect PIN. Please try again.');
     setPinInput('');
+    setTimeout(() => setIsShaking(false), 500);
+  }, []);
+
+  const handlePressDigit = useCallback(
+    (digit: string) => {
+      if (pinInput.length < 4) {
+        const nextPin = pinInput + digit;
+        setPinInput(nextPin);
+        setErrorMsg(null);
+
+        if (nextPin.length === 4) {
+          setTimeout(() => {
+            const success = verifyPin(nextPin);
+            if (!success) {
+              triggerError();
+            }
+          }, 150);
+        }
+      }
+    },
+    [pinInput, verifyPin, triggerError]
+  );
+
+  const handleDeleteDigit = useCallback(() => {
+    setPinInput((prev) => prev.slice(0, -1));
     setErrorMsg(null);
-    setShowConfirmReset(false);
-  }, [isLocked]);
+  }, []);
 
   // Handle Physical Keyboard Numbers
   useEffect(() => {
-    if (!isLocked) return;
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key >= '0' && e.key <= '9') {
         handlePressDigit(e.key);
@@ -29,38 +59,7 @@ export const PasscodeLockModal: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isLocked, pinInput]);
-
-  if (!isLocked) return null;
-
-  const handlePressDigit = (digit: string) => {
-    if (pinInput.length < 4) {
-      const nextPin = pinInput + digit;
-      setPinInput(nextPin);
-      setErrorMsg(null);
-
-      if (nextPin.length === 4) {
-        setTimeout(() => {
-          const success = verifyPin(nextPin);
-          if (!success) {
-            triggerError();
-          }
-        }, 150);
-      }
-    }
-  };
-
-  const handleDeleteDigit = () => {
-    setPinInput((prev) => prev.slice(0, -1));
-    setErrorMsg(null);
-  };
-
-  const triggerError = () => {
-    setIsShaking(true);
-    setErrorMsg('Incorrect PIN. Please try again.');
-    setPinInput('');
-    setTimeout(() => setIsShaking(false), 500);
-  };
+  }, [handlePressDigit, handleDeleteDigit]);
 
   const handleBiometricClick = async () => {
     const success = await unlockWithBiometrics();

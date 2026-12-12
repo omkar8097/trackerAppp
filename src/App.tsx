@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { ExpenseProvider } from './context/ExpenseContext';
 import { SecurityProvider } from './context/SecurityContext';
@@ -10,7 +10,10 @@ import { SummaryCards } from './components/dashboard/SummaryCards';
 import { ExpenseCharts } from './components/dashboard/ExpenseCharts';
 import { BudgetProgress } from './components/dashboard/BudgetProgress';
 import { TransactionList } from './components/transactions/TransactionList';
-import { AnalyticsPage } from './components/analytics/AnalyticsPage';
+
+const AnalyticsPage = lazy(() =>
+  import('./components/analytics/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage }))
+);
 
 export function App() {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'analytics'>('dashboard');
@@ -52,7 +55,15 @@ export function App() {
                 </>
               ) : (
                 /* Dedicated Standalone Analytics View */
-                <AnalyticsPage />
+                <Suspense
+                  fallback={
+                    <div className="p-10 rounded-2xl bg-[#12141a]/90 border border-white/[0.07] text-center text-xs text-zinc-400">
+                      Loading analytics...
+                    </div>
+                  }
+                >
+                  <AnalyticsPage />
+                </Suspense>
               )}
             </main>
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { LayoutDashboard, PieChart, Plus, ReceiptText, User } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/authHooks';
 import { TransactionFormModal } from './transactions/TransactionFormModal';
 import { AuthModal } from './auth/AuthModal';
 

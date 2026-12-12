@@ -1,4 +1,4 @@
-const CACHE_NAME = 'expenseflow-v5';
+const CACHE_NAME = 'expenseflow-v6';
 
 // Install Event - Pre-cache core shell using relative paths
 self.addEventListener('install', (event) => {
@@ -72,8 +72,8 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => {
-          return caches.match('./index.html') || caches.match(request);
+        .catch(async () => {
+          return (await caches.match('./index.html')) || (await caches.match(request)) || Response.error();
         })
     );
     return;

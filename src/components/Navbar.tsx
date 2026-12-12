@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { Wallet, LogIn, LogOut, Sparkles, RefreshCw, Database, Download, LayoutDashboard, PieChart, BellRing, BellOff, ShieldCheck, Lock } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { useExpense } from '../context/ExpenseContext';
+import React, { useState } from 'react';
+import { Wallet, LogIn, LogOut, Sparkles, RefreshCw, Database, Download, LayoutDashboard, PieChart, BellRing, BellOff, ShieldCheck, Lock, Settings2 } from 'lucide-react';
+import { useAuth } from '../context/authHooks';
+import { useExpense } from '../context/expenseHooks';
 import { usePWA } from '../hooks/usePWA';
-import { useSecurity } from '../context/SecurityContext';
+import { useSecurity } from '../context/securityHooks';
 import { AuthModal } from './auth/AuthModal';
 import { SecuritySettingsModal } from './auth/SecuritySettingsModal';
 import { formatCurrency } from '../utils/formatters';
@@ -22,12 +22,8 @@ export const Navbar: React.FC<Props> = ({ activeTab, setActiveTab }) => {
   
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isSecurityOpen, setIsSecurityOpen] = useState(false);
-  const [notifActive, setNotifActive] = useState<boolean>(false);
+  const [notifActive, setNotifActive] = useState<boolean>(() => isNotificationEnabledByUser());
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    setNotifActive(isNotificationEnabledByUser());
-  }, []);
 
   const handleToggleNotifications = async () => {
     const res = await toggleNotifications();
@@ -115,34 +111,46 @@ export const Navbar: React.FC<Props> = ({ activeTab, setActiveTab }) => {
           <div className="flex items-center gap-2">
             
             {/* Passcode Security & Lock Button */}
-            <button
-              onClick={() => {
-                if (securitySettings.isLockEnabled && securitySettings.pin) {
-                  lockApp();
-                } else {
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => {
+                  if (securitySettings.isLockEnabled && securitySettings.pin) {
+                    lockApp();
+                  } else {
+                    setIsSecurityOpen(true);
+                  }
+                }}
+                onContextMenu={(e) => {
+                  e.preventDefault();
                   setIsSecurityOpen(true);
-                }
-              }}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                setIsSecurityOpen(true);
-              }}
-              className={`p-2 rounded-xl text-xs font-medium border transition-all flex items-center gap-1.5 ${
-                securitySettings.isLockEnabled
-                  ? 'bg-emerald-400/10 border-emerald-400/25 text-emerald-300/90'
-                  : 'bg-[#12141a] border-white/[0.07] text-zinc-400 hover:text-zinc-100 hover:border-white/[0.12]'
-              }`}
-              title={securitySettings.isLockEnabled ? 'Tap to Lock App (Right click for Settings)' : 'Configure Passcode Lock'}
-            >
-              {securitySettings.isLockEnabled ? (
-                <Lock className="w-4 h-4 text-emerald-300/90" />
-              ) : (
-                <ShieldCheck className="w-4 h-4 text-zinc-400" />
+                }}
+                className={`p-2 rounded-xl text-xs font-medium border transition-all flex items-center gap-1.5 ${
+                  securitySettings.isLockEnabled
+                    ? 'bg-emerald-400/10 border-emerald-400/25 text-emerald-300/90'
+                    : 'bg-[#12141a] border-white/[0.07] text-zinc-400 hover:text-zinc-100 hover:border-white/[0.12]'
+                }`}
+                title={securitySettings.isLockEnabled ? 'Lock App Now' : 'Configure Passcode Lock'}
+              >
+                {securitySettings.isLockEnabled ? (
+                  <Lock className="w-4 h-4 text-emerald-300/90" />
+                ) : (
+                  <ShieldCheck className="w-4 h-4 text-zinc-400" />
+                )}
+                <span className="hidden sm:inline">
+                  {securitySettings.isLockEnabled ? 'Lock' : 'App Lock'}
+                </span>
+              </button>
+
+              {securitySettings.isLockEnabled && (
+                <button
+                  onClick={() => setIsSecurityOpen(true)}
+                  className="p-2 rounded-xl text-xs font-medium border bg-[#12141a] border-white/[0.07] text-zinc-400 hover:text-zinc-100 hover:border-white/[0.12] transition-all"
+                  title="Security & PIN Settings"
+                >
+                  <Settings2 className="w-4 h-4" />
+                </button>
               )}
-              <span className="hidden sm:inline">
-                {securitySettings.isLockEnabled ? 'Lock' : 'App Lock'}
-              </span>
-            </button>
+            </div>
 
             {/* Mobile / PWA Notification Bell Toggle */}
             <button

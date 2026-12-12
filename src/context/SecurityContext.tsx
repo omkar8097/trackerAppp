@@ -1,16 +1,6 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { SecuritySettings } from '../types';
-
-interface SecurityContextType {
-  securitySettings: SecuritySettings;
-  isLocked: boolean;
-  isBiometricSupported: boolean;
-  verifyPin: (inputPin: string) => boolean;
-  unlockWithBiometrics: () => Promise<boolean>;
-  updateSecuritySettings: (settings: Partial<SecuritySettings>) => void;
-  lockApp: () => void;
-  resetSecurityLock: () => void;
-}
+import { SecurityContext } from './securityHooks';
 
 const LOCAL_STORAGE_SECURITY_KEY = 'expense_tracker_security_settings';
 
@@ -20,8 +10,6 @@ const DEFAULT_SECURITY_SETTINGS: SecuritySettings = {
   isBiometricEnabled: false,
   autoLockMinutes: 0,
 };
-
-const SecurityContext = createContext<SecurityContextType | undefined>(undefined);
 
 export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [securitySettings, setSecuritySettings] = useState<SecuritySettings>(() => {
@@ -40,14 +28,9 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return securitySettings.isLockEnabled && Boolean(securitySettings.pin);
   });
 
-  const [isBiometricSupported, setIsBiometricSupported] = useState<boolean>(false);
+  const effectiveIsLocked = isLocked && securitySettings.isLockEnabled && Boolean(securitySettings.pin);
 
-  // Force unlock if security lock is disabled or PIN is empty
-  useEffect(() => {
-    if (!securitySettings.isLockEnabled || !securitySettings.pin) {
-      setIsLocked(false);
-    }
-  }, [securitySettings.isLockEnabled, securitySettings.pin]);
+  const [isBiometricSupported, setIsBiometricSupported] = useState<boolean>(false);
 
   // Check WebAuthn Biometric support
   useEffect(() => {
@@ -165,7 +148,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     <SecurityContext.Provider
       value={{
         securitySettings,
-        isLocked,
+        isLocked: effectiveIsLocked,
         isBiometricSupported,
         verifyPin,
         unlockWithBiometrics,
@@ -177,12 +160,4 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       {children}
     </SecurityContext.Provider>
   );
-};
-
-export const useSecurity = () => {
-  const context = useContext(SecurityContext);
-  if (!context) {
-    throw new Error('useSecurity must be used within a SecurityProvider');
-  }
-  return context;
 };

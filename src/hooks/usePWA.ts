@@ -9,22 +9,21 @@ interface BeforeInstallPromptEvent extends Event {
 export function usePWA() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstallable, setIsInstallable] = useState(false);
-  const [isInstalled, setIsInstalled] = useState(false);
+  const [isInstalled, setIsInstalled] = useState(() =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (navigator as unknown as { standalone?: boolean }).standalone === true
+  );
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [swRegistered, setSwRegistered] = useState(false);
-  const [isIOS, setIsIOS] = useState(false);
+  const [isIOS] = useState(() => /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase()));
 
   useEffect(() => {
-    // 1. Detect iOS device
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIosDevice = /iphone|ipad|ipod/.test(userAgent);
-    setIsIOS(isIosDevice);
-
-    // 2. Service Worker Registration with relative BASE_URL
+    // 1. Service Worker Registration with relative BASE_URL
+    let registerSW: (() => void) | null = null;
     if ('serviceWorker' in navigator) {
       const swUrl = `${import.meta.env.BASE_URL}sw.js`;
       
-      const registerSW = () => {
+      registerSW = () => {
         navigator.serviceWorker
           .register(swUrl)
           .then((registration) => {
@@ -43,19 +42,12 @@ export function usePWA() {
       }
     }
 
-    // 3. Check if app is already running in standalone display mode
-    const checkInstalled = () => {
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
-        (navigator as unknown as { standalone?: boolean }).standalone === true;
-      setIsInstalled(isStandalone);
-    };
-
-    checkInstalled();
+    // 2. Listen for display-mode changes
     const mediaQuery = window.matchMedia('(display-mode: standalone)');
     const handleDisplayChange = (e: MediaQueryListEvent) => setIsInstalled(e.matches);
     mediaQuery.addEventListener('change', handleDisplayChange);
 
-    // 4. Catch beforeinstallprompt Event
+    // 3. Catch beforeinstallprompt Event
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
@@ -75,7 +67,7 @@ export function usePWA() {
       });
     };
 
-    // 5. Online/Offline Listeners
+    // 4. Online/Offline Listeners
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
 
@@ -85,6 +77,9 @@ export function usePWA() {
     window.addEventListener('offline', handleOffline);
 
     return () => {
+      if (registerSW) {
+        window.removeEventListener('load', registerSW);
+      }
       mediaQuery.removeEventListener('change', handleDisplayChange);
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
